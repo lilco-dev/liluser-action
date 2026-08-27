@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pgebheim/liluser-action@v1
+      - uses: lilco-dev/liluser-action@v1
         with:
           url: https://your-preview-url.example.com
           persona: first-time-operator
