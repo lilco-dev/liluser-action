@@ -1,0 +1,50 @@
+name: liluser
+description: >-
+  Run a liluser persona against a URL and post the report as a sticky PR
+  comment. Always exits 0.
+branding:
+  icon: user-check
+  color: purple
+inputs:
+  url:
+    description: Target URL (e.g. a preview deploy)
+    required: true
+  persona:
+    description: Persona slug
+    required: false
+    default: first-time-operator
+  goal:
+    description: Run goal (defaults to the API's explore-and-report default)
+    required: false
+    default: ""
+  models:
+    description: Comma-separated model list (leave empty for the API default)
+    required: false
+    default: ""
+  api-key:
+    description: liluser API key (use secrets.LILUSER_API_KEY)
+    required: false
+    default: ""
+  api-base:
+    description: liluser API base URL
+    required: false
+    default: https://api.liluser.dev
+  timeout-minutes:
+    description: Poll budget; on timeout an in-progress comment is posted
+    required: false
+    default: "10"
+runs:
+  using: composite
+  steps:
+    - name: Run liluser
+      shell: bash
+      env:
+        INPUT_API_BASE: ${{ inputs.api-base }}
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_PERSONA: ${{ inputs.persona }}
+        INPUT_GOAL: ${{ inputs.goal }}
+        INPUT_MODELS: ${{ inputs.models }}
+        INPUT_TIMEOUT_MINUTES: ${{ inputs.timeout-minutes }}
+        LILUSER_API_KEY: ${{ inputs.api-key }}
+        GITHUB_TOKEN: ${{ github.token }}
+      run: node --experimental-strip-types "${{ github.action_path }}/src/run.ts"
